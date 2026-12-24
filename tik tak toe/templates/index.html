@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic Tac Toe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Floating background shapes (filled by script.js) -->
+  <div class="particles" id="particles" aria-hidden="true"></div>
+  <!-- Celebration layer -->
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <!-- Win / draw popup -->
+  <div class="toast" id="toast" role="alert"></div>
+
+  <main class="game">
+    <header>
+      <h1>TIC TAC TOE</h1>
+      <p>Challenge Your Mind, One Move at a Time!</p>
+    </header>
+
+    <section class="scores" aria-label="Scores">
+      <div class="score x"><span>Player X wins</span><strong id="score-x">0</strong></div>
+      <div class="score draw"><span>Draws</span><strong id="score-draw">0</strong></div>
+      <div class="score o"><span>Player O wins</span><strong id="score-o">0</strong></div>
+    </section>
+
+    <div class="status x" id="status" aria-live="polite">Player X’s turn</div>
+
+    <div class="board" id="board">
+      {% for i in range(9) %}
+      <button type="button" class="cell" data-index="{{ i }}"></button>
+      {% endfor %}
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn restart" id="restart">Restart Game</button>
+      <button type="button" class="btn new" id="new-game">New Game</button>
+      <button type="button" class="btn reset" id="reset">Reset Score</button>
+    </div>
+    <p class="hint">Restart replays this round. New Game swaps who goes first.</p>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

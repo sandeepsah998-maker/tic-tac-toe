@@ -1,0 +1,206 @@
+/* ---------- Theme ---------- */
+:root {
+  --x: #22e4ff;
+  --o: #ff4fd8;
+  --gold: #ffd54a;
+  --text: #f3efff;
+  --muted: #b7abdd;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+  overflow-x: hidden;
+  font-family: Outfit, system-ui, sans-serif;
+  color: var(--text);
+  background: linear-gradient(135deg, #090b2a, #25104f, #0b1c48, #3a0d55);
+  background-size: 300% 300%;
+  animation: drift 18s ease infinite;
+}
+@keyframes drift { 50% { background-position: 100% 100%; } }
+
+/* ---------- Background shapes and confetti ---------- */
+.particles, #confetti { position: fixed; inset: 0; pointer-events: none; }
+.particles { overflow: hidden; }
+.particles span {
+  position: absolute;
+  bottom: -60px;
+  font: 1em Bungee, sans-serif;
+  opacity: .18;
+  animation: rise linear infinite;
+}
+@keyframes rise { to { transform: translateY(-115vh) rotate(360deg); } }
+#confetti { width: 100%; height: 100%; z-index: 5; }
+
+/* ---------- Layout and header ---------- */
+.game {
+  position: relative;
+  width: min(100%, 460px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+h1 {
+  font: clamp(2rem, 9.5vw, 3.1rem)/1.1 Bungee, Impact, sans-serif;
+  color: #fff;
+  text-shadow: -3px 0 var(--x), 3px 0 var(--o), 0 0 28px #9d6bff;
+}
+header p { color: var(--muted); margin-top: 6px; }
+
+/* ---------- Scores ---------- */
+.scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.score {
+  --c: var(--gold);
+  padding: 8px 4px;
+  border: 1px solid var(--c);
+  border-radius: 14px;
+  background: #ffffff0d;
+  box-shadow: inset 0 0 16px #ffffff0d, 0 0 12px -4px var(--c);
+}
+.score span { display: block; font-size: .8rem; color: var(--muted); }
+.score strong { font: 1.7rem Bungee, sans-serif; color: var(--c); }
+.x { --c: var(--x); }
+.o { --c: var(--o); }
+
+/* ---------- Turn indicator ---------- */
+.status {
+  align-self: center;
+  padding: 8px 24px;
+  border: 2px solid var(--c, var(--gold));
+  border-radius: 99px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--c, var(--gold));
+  box-shadow: 0 0 18px -4px var(--c, var(--gold));
+  transition: color .3s, border-color .3s, box-shadow .3s;
+}
+.status.draw { --c: var(--gold); }
+
+/* ---------- Board ---------- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  /* also shrink on short screens so the buttons stay in reach */
+  width: min(100%, max(260px, 58vh));
+  margin: 0 auto;
+  padding: 14px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #5533a8, #2b3190);
+  border: 2px solid #a98bff;
+  box-shadow: 0 0 40px #7c4dff80, 0 20px 40px #0008;
+}
+.cell {
+  --hover: #22e4ff;
+  aspect-ratio: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffffff1f;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #1b1d5c, #0e0f36);
+  box-shadow: inset 0 3px 10px #0009, 0 4px 8px #0005;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .2s, box-shadow .2s, border-color .2s, background .2s;
+}
+/* a different hover colour for every cell */
+.cell:nth-child(2) { --hover: #ff4fd8; }
+.cell:nth-child(3) { --hover: #a76bff; }
+.cell:nth-child(4) { --hover: #4dffb0; }
+.cell:nth-child(5) { --hover: #ffd54a; }
+.cell:nth-child(6) { --hover: #ff7a59; }
+.cell:nth-child(7) { --hover: #5b8cff; }
+.cell:nth-child(8) { --hover: #c6ff4d; }
+.cell:nth-child(9) { --hover: #ff5c8a; }
+
+@media (hover: hover) {
+  .cell:not(:disabled):hover {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+.cell:not(:disabled):hover, .cell:focus-visible {
+  border-color: var(--hover);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--hover) 32%, #1b1d5c), #12133f);
+  box-shadow: 0 0 20px var(--hover);
+}
+.cell:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.cell:disabled { cursor: default; }
+
+/* ---------- Neon symbols ---------- */
+.cell svg {
+  width: 66%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 14;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
+  animation: pop .4s cubic-bezier(.2, 1.8, .4, 1);
+}
+.cell.x { color: var(--x); }
+.cell.o { color: var(--o); }
+@keyframes pop { from { transform: scale(0) rotate(-60deg); opacity: 0; } }
+
+/* ---------- Winning cells ---------- */
+.cell.win {
+  border-color: var(--gold);
+  background: linear-gradient(145deg, #6b5310, #2c2308);
+  animation: glow .8s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from { box-shadow: 0 0 8px var(--gold); }
+  to { box-shadow: 0 0 30px var(--gold), inset 0 0 18px var(--gold); transform: scale(1.05); }
+}
+
+/* ---------- Buttons ---------- */
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.btn {
+  flex: 1 1 130px;
+  padding: 13px 10px;
+  border: 0;
+  border-radius: 14px;
+  font: 800 1rem Outfit, system-ui, sans-serif;
+  color: #12092c;
+  cursor: pointer;
+  transition: transform .15s, filter .2s, box-shadow .2s;
+}
+.restart { background: linear-gradient(90deg, #22e4ff, #6ea8ff); }
+.new { background: linear-gradient(90deg, #4dffb0, #d4ff5c); }
+.reset { background: linear-gradient(90deg, #ff6ad5, #ffa05c); }
+.btn:hover { transform: translateY(-3px); filter: brightness(1.1); box-shadow: 0 8px 20px #0007; }
+.btn:active { transform: scale(.95); }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hint { font-size: .85rem; color: var(--muted); }
+
+/* ---------- Popup notification ---------- */
+.toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 10;
+  width: max-content;
+  max-width: 90vw;
+  padding: 16px 28px;
+  border: 2px solid var(--c, var(--gold));
+  border-radius: 18px;
+  background: #170c3bf2;
+  box-shadow: 0 0 34px var(--c, var(--gold));
+  font: 1.2rem Bungee, sans-serif;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -140%) scale(.8);
+  transition: .45s cubic-bezier(.2, 1.5, .4, 1);
+}
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+  .particles { display: none; }
+}
